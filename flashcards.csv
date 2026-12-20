@@ -1,0 +1,89 @@
+front,back
+"Why do vague instructions fail? A) model too small B) behavior unspecified, model improvises C) temperature",B — unspecified behavior means the model improvises tone/scope/tools.
+Best fix? A) longer prompt B) structured identity/mission/methodology/boundaries + examples C) more tools,B — structured instruction pattern; length alone doesn't specify behavior.
+Why does unpredictable output break integrations?,"Format varies run to run, so downstream parsing/integration breaks."
+What does a Pydantic output_schema guarantee?,Validated fields and types — system-ready structured data.
+What role do schema field descriptions play?,They tell the model what belongs in each field.
+"Pro vs Flash: where do you start, and when do you switch?","Start Pro (quality baseline), move to Flash only if quality holds."
+Temperature for extraction/factual tasks?,Near 0 (0.0–0.3) for consistency.
+Safety threshold for public/children-facing agents?,BLOCK_LOW_AND_ABOVE (strictest).
+When do complex tasks need planning before acting?,Multi-step tasks with dependencies; reactive agents fail these.
+BuiltInPlanner vs PlanReActPlanner: which when?,BuiltInPlanner for thinking-capable Gemini; PlanReActPlanner otherwise.
+"In spec-driven development, what is the durable asset?",The spec (e.g. Gherkin scenarios); generated code is disposable.
+Antigravity manager surface vs editor view: purpose of each?,Manager = parallel agent orchestration; editor = direct file/terminal work.
+Which ADK model does agents-cli anchor on?,"ADK 2.0 graph Workflow API, not 1.x composition."
+Why a session-start prompt?,"Reloads spec/context, prevents context dilution and drift."
+"Playground vs eval: qualitative or quantitative, which is which?","Playground qualitative, eval quantitative (dataset + LLM-as-judge)."
+ADC vs embedded API keys for cloud auth?,"ADC — identity-based, no embedded keys."
+Staff copy-paste a 50-page compliance handbook into prompts. Fix? A) bigger context window B) hard-code in system prompt C) static PDF D) package as skill,D — progressive disclosure loads only what's needed.
+A refund skill never triggers in Antigravity. Likely cause?,Missing/unclear YAML description; triggering matches on description.
+How do you share a verified local skill with a standalone agent?,Drop the folder into skills/ unchanged — open standard format.
+Pre-deploy verification: playground and eval roles?,"Playground for qualitative checks, eval for quantitative scoring; both."
+"Organize a skill with pricing table, 500-line script, 4 instructions: what goes where?","Instructions in SKILL.md, table in references/, script in scripts/."
+Control plane vs data plane in Managed Agents API?,Control plane = durable definitions/blueprints; data plane = ephemeral sandbox interactions.
+Why run agents in a sandbox?,Untrusted code/data isolation; secure by default vs developer credentials.
+What does a declarative agent definition contain?,"Identity/instructions, model, tools, skills, mounts, network/credential policy."
+"How are external tools/data added? (MCP, Skill Registry, GCS mounts)","MCP servers for tools, Skill Registry for skills, GCS mounts for data."
+How do interaction results/events reach the client?,"Streamed event log (tool calls, outputs) then final result/artifacts."
+How is multi-turn state handled? Is the sandbox durable?,State carried across turns in the interaction chain; sandbox itself is ephemeral — persist artifacts.
+What are blueprints for?,"Versioned, reusable agent definitions."
+"Production hardening essentials? (network, credentials, privilege)","Egress deny-by-default + allowlist, downscoped P4SA tokens, least-privilege tools, audit logs."
+"ADK: what kind of framework, which models?","Code-first open-source framework; model-agnostic, Gemini optimized."
+What does Gemini Enterprise Agent Platform provide?,"Managed runtime, sessions/memory, evaluation, governance — not just model hosting."
+Function-tool schema comes from what?,Docstring + type hints.
+Session state purpose; state prefixes user:/app:/temp:?,"Shared data across agents/turns; user:=cross-session, app:=global, temp:=invocation-only."
+Sub-agent routing is driven by what?,Sub-agent description quality.
+SequentialAgent vs ParallelAgent vs LoopAgent: when each?,Sequential = guaranteed order/pipeline; Parallel = independent concurrent; Loop = iterate to condition with cap.
+Workflow agents: LLM reasoning or deterministic?,"Deterministic orchestration, not LLM reasoning."
+Transfer/handoff vs AgentTool: who keeps control?,Transfer: sub-agent owns conversation. AgentTool: parent retains control/synthesis.
+Agent Runtime deployment requirements?,"Requirements file, .env, staging bucket; query via sessions/streaming."
+Two evaluation areas? What is a trajectory?,Final response quality + trajectory/tool use; trajectory = actions taken before responding.
+Test file vs evalset?,Test file single interactions; evalset multi-turn conversations.
+MCP Toolbox purpose vs direct SQL access for the agent?,Secure predefined DB tools via MCP; agent never gets raw SQL/credentials.
+tools.yaml three sections?,"sources, tools, toolsets."
+How is SQL injection prevented?,"Parameterized statements — model supplies values, never SQL."
+Toolsets: what do they scope?,Least-privilege tool groups per agent.
+Where do DB secrets live?,"Secret Manager, never plaintext yaml/code."
+Agent -> toolbox call security in production?,Private Cloud Run ingress + IAM identity token.
+Exact ID vs fuzzy topic: which tool type?,Exact -> structured lookup; fuzzy -> semantic vector search; hybrid combines filters + ranking.
+In-DB embedding() + vector index: when/why?,embedding() keeps data in DB; ivfflat/ScaNN index for ANN speed at scale.
+Why custom evaluation over public benchmarks?,"Benchmarks measure general ability, not your data/tone/safety/tools."
+Evaluation-driven development order?,"Criteria + golden dataset first, then build/iterate (TDD analog)."
+Deterministic vs human vs autorater: when each?,Deterministic for objective/format/tool checks; human gold standard/calibration; autorater for subjective quality at scale.
+Pairwise vs pointwise judging?,Pairwise for A/B decisions; pointwise for absolute gates.
+Autorater bias mitigations?,"Clear rubrics, temp 0, order swap, human-agreement validation, different/stronger judge."
+Adaptive rubrics catch what?,Case-specific omissions generic rubrics miss.
+Offline vs online evaluation: why both?,Offline catches regressions pre-release; online covers real distribution/drift.
+Hill-climbing loop steps; one variable rule?,"Objective, baseline, slice failures, one change, evaluate vs baseline, keep/revert+log, repeat/plateau-redesign."
+Optimization layer order by leverage/cost?,"Model, prompt, tools, skills, framework/context/state, architecture, UX/human control."
+When redesign instead of tweak?,Plateau or structural failure class; tuning can't fix architecture.
+Cost metric that matters; latency percentiles?,Cost per successful task; TTFT and p50/p95 latency.
+Automated self-climbing guardrails?,"Trustworthy eval, held-out set, budget caps, human promotion approval."
+AgentOps lifecycle stages?,"Build, Evaluate, Deploy, Govern, Observe, Optimize."
+Runtime selection: Agent Runtime vs Cloud Run vs GKE?,Agent Runtime default managed; Cloud Run container/canary control; GKE specialized infra.
+CI/CD quality gate behavior on critical regression?,Block deployment even if aggregate score improves.
+Canary + auto-rollback; shadow traffic purpose?,Gradual traffic % with rollback on SLO breach; shadow = evaluate without user impact.
+Per-agent identity and VPC-SC purpose?,Least-privilege dedicated SA per agent; VPC-SC prevents data exfiltration across perimeter.
+"Model Armor screens what, via which APIs?",Prompts and responses; sanitizeUserPrompt / sanitizeModelResponse.
+Trace staircase pattern means what?,Sequential (synchronous) calls — parallel would overlap.
+"Why alert on quality/drift, not only uptime?","Agents fail silently with wrong answers while staying ""up""."
+Template weaker than floor settings: what happens on save?,Rejected with error at save; floor is non-weakable minimum.
+Enable Model Armor API command? Full sanitize logging flag?,gcloud services enable modelarmor.googleapis.com; log_sanitize_operations=true.
+Model Armor supported access methods?,"gcloud CLI, Python client, REST/curl."
+"Sandbox vs runtime: where does generated code run, why?",Isolated Agent Sandbox; untrusted code must not compromise trusted runtime/host.
+Sandbox state/TTL behavior; file outputs format?,State persists across calls in same sandbox; TTL resets per call; files as Chunk bytes+MIME.
+AgentEngineSandboxCodeExecutor vs BuiltIn: enterprise choice?,AgentEngineSandboxCodeExecutor for managed enterprise multi-turn.
+Transformation framework three layers? Which is NOT a layer?,"Strategy, Lifecycle, Foundation; AgentOps is not a layer."
+Value levers; which is NOT a lever? Smart win definition?,"Revenue, efficiency, cost; compliance is not a lever; smart win = high impact + high feasibility."
+Agent Identity vs shared service account?,Distinct auditable per-agent principal for IAM/attribution.
+Auth Manager OAuth: who holds tokens/credentials?,Platform/Auth Manager brokers consent and tokens; agent never holds raw credentials.
+"Employee search over Drive/SharePoint, no bespoke logic: which tool?",Gemini Enterprise app with connectors + Agent Search grounding.
+Customer voice flow needing deterministic control/compliance: which?,Conversational Agents state flows (+ generative data stores/playbooks).
+Agent Garden vs Agent Registry?,Garden = prebuilt discovery catalog; Registry = govern/register your own.
+MCP vs A2A?,"MCP agent-to-tool; A2A agent-to-agent (cards/tasks, cross-vendor)."
+Memory Bank vs session state?,Memory Bank long-term cross-session; session state conversation-scoped.
+Playbooks in Conversational Agents do what?,Natural-language instructions that cut flow build time; generative augments flow control.
+Workflow Builder is for what?,Automating multi-step daily-work flows inside Gemini Enterprise.
+Agent Search ACL behavior?,"Permission-aware: retrieves only sources the user may access, with citations."
+output_schema agent transfer restriction (badge 10)?,Disable transfers to parent/peers; output_schema agents can't transfer/use tools normally.
+principal:// vs principalSet:// grant pitfall (badge 21)?,Grant the individual agent principal; editing platformContainer principalSet over-grants all agents.
