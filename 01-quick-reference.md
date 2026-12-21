@@ -82,3 +82,48 @@ Generative augments flow control, never replaces it. Ignore ACLs = fail.
 ## Diagrams
 See diagrams/ (Mermaid): multi-agent orchestration, secure DB three-tier,
 eval/hill-climb loop, governance stack, managed sandbox.
+
+## Addendum: registries, event-driven production, design patterns
+
+### Skill Registry vs Agent Registry
+- Skill Registry = package library: "which reusable capability should an
+  agent load?" Stores skill packages (instructions, code, docs) as a mutable
+  Skill with a default revision and immutable SkillRevision snapshots;
+  validated on upload, semantic retrieval by intent, agents pin/load a
+  revision. Lifecycle: publish, revise, retrieve, attach.
+- Agent Registry = service catalog: "which deployed agent should a consumer
+  discover and govern?" Unified inventory of agents, MCP servers, endpoints,
+  tools and standalone skills, with ownership, A2A agent cards/endpoints and
+  IAM/policy integration. Lifecycle: deploy, register, discover, retire.
+- Decision constraint: capability content/versioning problem -> Skill
+  Registry; fleet visibility/discovery/governance of deployed components ->
+  Agent Registry. Overlap trap: Agent Registry can also govern standalone
+  skills, so decide by the lifecycle you manage, not by resource type alone.
+  Supported runtimes auto-register agents; external/cross-project agents
+  need manual registration. Both are project/region scoped (data residency).
+
+### Prototype to production: event-driven, serverless, cost-aware
+- Trigger on events, not polling: Pub/Sub / Eventarc -> agent runtime or
+  Cloud Run; scale to zero between events keeps cost per task low.
+- Keep the agent stateless per event; persist state/artifacts in session
+  service, Memory Bank or storage, keyed by a correlation/session id.
+- Idempotency first: dedupe on event id, because delivery is at-least-once;
+  dead-letter queue + retry with backoff for poison events.
+- Bound cost: cap loop iterations and tool calls, route simple events to a
+  Flash-class model, reserve Pro-class for hard cases; measure cost per
+  successful task, alert on quality/drift, canary new revisions.
+
+### Design patterns (Cloud Architecture Center)
+Choose by task characteristics (fixed steps vs open-ended), latency, cost
+budget (model calls per request), and human involvement. Start with a
+single agent; add structure only when tools/responsibilities degrade it.
+- Deterministic (code decides flow; cheap, fast, rigid): Sequential,
+  Parallel, Loop, Review and critique / iterative refinement.
+- Model-orchestrated (adaptive; more calls, tokens, latency): Coordinator
+  (dynamic routing), Hierarchical decomposition, Swarm (debate, ambiguous
+  problems), ReAct (thought-action-observation).
+- Human-in-the-loop for high-stakes/compliance approvals; Custom logic to
+  mix patterns with conditional branches.
+- Rule of thumb: flowchart-able -> deterministic workflow; varied inputs
+  needing routing -> coordinator; ambiguous/open-ended -> hierarchical or
+  swarm; accuracy over latency -> iterative refinement.
