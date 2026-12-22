@@ -47,6 +47,9 @@ a{color:var(--acc)}
 .toc{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:14px}
 .toc a{display:block;padding:3px 0;text-decoration:none;font-size:14px}
 .term{border-bottom:1px solid var(--line);padding:10px 2px}.term b{color:var(--acc)}
+.doc li.choose{background:rgba(224,138,0,.12);border-left:3px solid var(--acc2);padding:6px 10px;border-radius:0 8px 8px 0;list-style:none;margin-left:-14px}
+.doc li.trap{background:rgba(192,57,43,.10);border-left:3px solid var(--bad);padding:6px 10px;border-radius:0 8px 8px 0;list-style:none;margin-left:-14px}
+.choose-tag{color:var(--acc2);font-weight:700}
 </style>
 <script>document.documentElement.dataset.theme=localStorage.getItem('paa-theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');</script>
 </head><body>
@@ -239,8 +242,14 @@ function renderMermaid(src){
  }
  const ids=Object.keys(nodes).filter(id=>nodes[id].shape!=='sub');
  // layers by longest path
- const layer={};ids.forEach(id=>layer[id]=0);
- for(let i=0;i<ids.length;i++)for(const e of edges)if(e.from!==e.to&&layer[e.to]<=layer[e.from])layer[e.to]=layer[e.from]+1;
+ const layer={};ids.forEach(id=>layer[id]=-1);
+ const indeg={};ids.forEach(id=>indeg[id]=0);
+ edges.forEach(e=>{if(e.from!==e.to)indeg[e.to]++});
+ let queue=ids.filter(id=>indeg[id]===0);if(!queue.length)queue=[ids[0]];
+ queue.forEach(id=>layer[id]=0);
+ while(queue.length){const cur=queue.shift();
+   for(const e of edges)if(e.from===cur&&e.to!==cur&&layer[e.to]===-1){layer[e.to]=layer[cur]+1;queue.push(e.to)}}
+ ids.forEach(id=>{if(layer[id]===-1)layer[id]=0});
  const byLayer={};ids.forEach(id=>{(byLayer[layer[id]]=byLayer[layer[id]]||[]).push(id)});
  const NW=190,NH=54,GX=36,GY=44;
  const maxRow=Math.max(...Object.values(byLayer).map(a=>a.length));
@@ -255,7 +264,7 @@ function renderMermaid(src){
    pos[id]=dir==='TD'?{x:cross,y:main}:{x:main,y:cross};})});
  const wrap=(txt)=>{const words=txt.replace(/\n/g,' ').split(' ');const lines=[];let cur='';
    for(const w of words){if((cur+' '+w).length>26){lines.push(cur);cur=w}else cur=cur?cur+' '+w:w}if(cur)lines.push(cur);return lines.slice(0,3)};
- let svg=`<div style="overflow-x:auto;margin:12px 0"><svg viewBox="0 0 ${W} ${H}" style="min-width:${Math.min(W,760)}px;width:100%;height:auto" role="img">`;
+ let svg=`<div style="overflow-x:auto;margin:12px 0"><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${Math.min(W,860)}px;height:auto;display:block;margin:auto" role="img">`;
  svg+='<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6" fill="none" stroke="var(--mut)" stroke-width="1.4"/></marker></defs>';
  for(const e of edges){const a=pos[e.from],b=pos[e.to];if(!a||!b)continue;
    const dash=e.style==='dash'?' stroke-dasharray="4 4"':'';
@@ -303,7 +312,8 @@ function md(t){
   if(line.startsWith('> ')){flushList();out+=`<blockquote>${inline(line.slice(2))}</blockquote>`;continue}
   const ul=line.match(/^(\s*)[-*] (.+)$/), ol=line.match(/^(\s*)\d+\. (.+)$/);
   if(ul||ol){const kind=ul?'ul':'ol';if(list!==kind){flushList();out+=`<${kind}>`;list=kind}
-    const indent=(ul?ul[1]:ol[1]).length;out+=`<li style="margin-left:${indent*8}px">${inline(ul?ul[2]:ol[2],true)}</li>`;continue}
+    const indent=(ul?ul[1]:ol[1]).length;const txt=ul?ul[2]:ol[2];const cls=/\bChoose:/.test(txt)?' class="choose"':(/trap|pitfall|never|not interchangeable/i.test(txt)?' class="trap"':'');
+    out+=`<li${cls} style="margin-left:${indent*8}px">${inline(txt,true).replace(/\bChoose:/g,'<span class="choose-tag">Choose:</span>')}</li>`;continue}
   flushList();
   if(line.trim())out+=`<p>${inline(line,true)}</p>`;
  }
