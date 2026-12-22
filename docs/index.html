@@ -22,6 +22,14 @@ pre{background:#0b101c;padding:12px;border-radius:10px;overflow-x:auto;font-size
 code{background:#0b101c;padding:1px 5px;border-radius:5px}table{border-collapse:collapse;font-size:13px}td,th{border:1px solid var(--line);padding:6px 8px}
 .flash{min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:18px;cursor:pointer;padding:24px}
 a{color:var(--acc)}
+.doc{line-height:1.65;font-size:15.5px}.doc h2{font-size:21px;border-bottom:1px solid var(--line);padding-bottom:6px;margin:22px 0 10px}
+.doc h3{font-size:17px;color:var(--acc);margin:20px 0 8px}.doc h4{font-size:15px;margin:16px 0 6px}
+.doc p{margin:8px 0}.doc ul,.doc ol{margin:6px 0 10px;padding-left:22px}.doc li{margin:4px 0}
+.doc table{width:100%;margin:12px 0;font-size:14px}.doc th{background:#121a2a;text-align:left}
+.doc blockquote{border-left:3px solid var(--acc);margin:10px 0;padding:4px 14px;color:var(--mut)}
+.toc{background:#121a2a;border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin-bottom:14px}
+.toc a{display:block;padding:3px 0;text-decoration:none;font-size:14px}
+.term{border-bottom:1px solid var(--line);padding:10px 2px}.term b{color:var(--acc)}
 </style></head><body>
 <header><h1>Google Professional Agentic Architect — Exam Prep</h1>
 <div class="sub">S1 Low-code ~13% · S2 Coding agents ~17% · S3 Custom agents ~33% · S4 Evaluate/deploy ~22% · S5 Secure/govern ~15%. Progress is saved in your browser.</div></header>
@@ -31,7 +39,7 @@ const DATA={"quiz": [{"n": 1, "section": "Course 4 \u2014 Optimize Agent Behavio
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('paa-'+k))??d}catch(e){return d}},set(k,v){localStorage.setItem('paa-'+k,JSON.stringify(v))}};
 let tab='quiz';
-const tabs=[['quiz','Practice Quiz'],['cards','Flashcards'],['docs','Quick Reference & Notes']];
+const tabs=[['quiz','Practice Quiz'],['cards','Flashcards'],['docs','Quick Reference & Notes'],['glossary','Glossary']];
 function renderNav(){$('#nav').innerHTML=tabs.map(t=>`<button class="${tab===t[0]?'on':''}" onclick="tab='${t[0]}';render()">${t[1]}</button>`).join('')}
 /* ---------- quiz ---------- */
 let qi=store.get('qi',0), qstate=store.get('qstate',{}), qorder=store.get('qorder',DATA.quiz.map((_,i)=>i)), qmode=store.get('qmode','all');
@@ -76,32 +84,91 @@ function renderCards(){
  <button class="btn ghost" onclick="known[${ci%DATA.cards.length}]=false;store.set('known',known);ci++;flip=false;store.set('ci',ci);render()">Still learning</button>
  <button class="btn ghost" onclick="ci=Math.floor(Math.random()*${DATA.cards.length});flip=false;store.set('ci',ci);render()">Shuffle</button></div>`;
 }
+
+const GLOSSARY=[
+['A2A','Agent-to-Agent protocol: agents discover (agent cards) and delegate tasks to other agents across systems.'],
+['ADC','Application Default Credentials: ambient Google Cloud auth for code; preferred over embedded API keys.'],
+['ADK','Agent Development Kit: Google framework for building agents (LLM agents, workflow agents, tools, callbacks).'],
+['Agent Garden','Catalog of prebuilt agents to discover/reuse. Trap: Garden = prebuilt discovery; Registry = govern your own.'],
+['Agent Gateway','Ingress (client-to-agent) and egress (agent-to-anywhere) traffic control and security for agents.'],
+['Agent Identity','SPIFFE-based workload identity: each agent gets its own principal for least-privilege IAM.'],
+['Agent Registry','Service catalog of deployed agents, MCP servers, endpoints, tools and standalone skills; discovery + governance.'],
+['Agent Runtime','Managed runtime for deploying agents (sessions, scaling) on Gemini Enterprise Agent Platform.'],
+['agents-cli','CLI anchoring ADK 2.0 graph Workflow development: scaffold, playground, eval, deploy.'],
+['Antigravity','Agentic IDE: editor view for code, manager surface for orchestrating multiple agents.'],
+['Auth Manager','Brokers OAuth/API-key credentials so agents call tools without holding raw secrets.'],
+['Autorater','Model-based evaluator scoring responses/trajectories against a rubric; watch for bias, calibrate with humans.'],
+['BuiltInPlanner','ADK planner using model-native thinking; PlanReActPlanner adds explicit plan-then-act reasoning traces.'],
+['Callbacks','Deterministic hooks (before/after model/tool/agent) used as guardrails: validation, redaction, policy.'],
+['Canary deployment','Route a small traffic slice to a new agent revision; auto-rollback on quality/error regression.'],
+['Chunk outputs','Managed Agents sandbox returns artifacts in chunks; sandbox is ephemeral (TTL), persist what matters.'],
+['Cost per successful task','Unit economics metric: total spend divided by tasks completed successfully, not cost per call.'],
+['Evaluation-driven development','Golden dataset + evals gate every change; hill-climb one layer at a time.'],
+['Golden dataset','Curated dev + held-out examples with expected behavior; held-out prevents overfitting to evals.'],
+['Hill climbing','Iterative improvement loop: measure, change one layer (prompt, tools, model, retrieval), re-measure.'],
+['Human-in-the-loop (HITL)','Checkpoint where a person approves/continues, e.g. RequestInput in ADK graph workflows.'],
+['MCP','Model Context Protocol: standard agent-to-tool integration. Trap: MCP = tools, A2A = agents.'],
+['MCP Toolbox','Secure database access for agents: predefined parameterized tools instead of raw SQL.'],
+['Memory Bank','Long-term memory across sessions; contrast session state (single conversation).'],
+['Model Armor','Prompt/response screening templates; floor settings reject weaker templates at save time.'],
+['output_schema','Pydantic schema guaranteeing structured agent output; note it disables agent transfers.'],
+['Principal Access Boundary (PAB)','Caps which resources a principal can ever reach, regardless of IAM roles granted.'],
+['Progressive disclosure','Skills load metadata first, body on trigger, resources on demand; description drives triggering.'],
+['Sensitive Data Protection','Discovery/redaction of PII and secrets in data flowing through agents.'],
+['Session state','Per-conversation state; prefixes user: (per user), app: (global), temp: (ephemeral) scope values.'],
+['Skill','Reusable capability package: instructions, code, resources in open format; drop into skills/ to share.'],
+['Skill Registry','Package library for skill content: immutable SkillRevisions, default revision, semantic retrieval.'],
+['Spec-driven development','The spec (e.g. Gherkin scenarios) is the durable asset; generated code is disposable.'],
+['Trajectory evaluation','Scoring the path taken (tool calls, order, arguments), not only the final answer.'],
+['Transfer vs AgentTool','Transfer hands the conversation to another agent; AgentTool calls it as a tool and returns.'],
+['VPC-SC','VPC Service Controls: perimeter preventing data exfiltration from Google Cloud services.'],
+['Workflow agents','Deterministic ADK orchestration: Sequential, Parallel, Loop; contrast LLM-driven delegation.'],
+];
+let gquery='';
+function renderGlossary(){
+ const list=GLOSSARY.filter(([k,v])=>!gquery||(k+v).toLowerCase().includes(gquery.toLowerCase()));
+ $('#app').innerHTML=`<input type="search" placeholder="Search glossary…" value="${esc(gquery)}" oninput="gquery=this.value;renderGlossary()">
+ <div class="card">${list.map(([k,v])=>`<div class="term"><b>${esc(k)}</b> — ${esc(v)}</div>`).join('')||'<p class="mut">No matches.</p>'}</div>`;
+ const inp=$('input[type=search]');inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);
+}
+
 /* ---------- docs ---------- */
 let docIdx=null,query='';
 function renderDocs(){
  if(docIdx!==null){const d=DATA.docs[docIdx];
-  $('#app').innerHTML=`<button class="btn ghost" onclick="docIdx=null;render()">← All notes</button><div class="card">${md(d.md)}</div>`;return}
+  const heads=[...d.md.matchAll(/^## (.+)$/gm)].map(m=>m[1]);
+  const toc=heads.length>2?`<div class="toc"><b>On this page</b>${heads.map(h=>`<a href="#${slug(h)}">${esc(h)}</a>`).join('')}</div>`:'';
+  $('#app').innerHTML=`<button class="btn ghost" onclick="docIdx=null;render()">← All notes</button><div class="card doc">${toc}${md(d.md)}</div>`;window.scrollTo(0,0);return}
  const list=DATA.docs.map((d,i)=>[d,i]).filter(([d])=>!query||(d.title+d.md).toLowerCase().includes(query.toLowerCase()));
  $('#app').innerHTML=`<input type="search" placeholder="Search notes…" value="${esc(query)}" oninput="query=this.value;renderDocsList()">
  <div class="card" id="doclist">${list.map(([d,i])=>`<a class="doclink" onclick="docIdx=${i};render()">${esc(d.title)} <span class="mut">${esc(d.path)}</span></a>`).join('')||'<p class="mut">No matches.</p>'}</div>`;
  const inp=$('input[type=search]');inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);
 }
 function renderDocsList(){renderDocs()}
+function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-')}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
-function md(t){let out='',code=false;
+function md(t){let out='',code=false,list=null,table=[];
+ const flushList=()=>{if(list){out+=list==='ul'?'</ul>':'</ol>';list=null}};
+ const flushTable=()=>{if(table.length){const rows=table.filter(r=>!/^\|[\s:|-]+\|$/.test(r));
+   out+='<table>'+rows.map((r,i)=>{const cells=r.split('|').slice(1,-1).map(c=>inline(c.trim()));
+     const tag=i===0?'th':'td';return '<tr>'+cells.map(c=>`<${tag}>${c}</${tag}>`).join('')+'</tr>'}).join('')+'</table>';table=[]}};
+ const inline=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
+   .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
  for(let line of t.split('\n')){
-  if(line.startsWith('```')){out+=code?'</pre>':'<pre>';code=!code;continue}
+  if(line.startsWith('```')){flushList();flushTable();out+=code?'</pre>':'<pre>';code=!code;continue}
   if(code){out+=esc(line)+'\n';continue}
-  let l=esc(line).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>')
-    .replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
-  if(line.startsWith('# '))out+=`<h2>${l.slice(2)}</h2>`;
-  else if(line.startsWith('## '))out+=`<h3>${l.slice(3)}</h3>`;
-  else if(line.startsWith('### '))out+=`<h4>${l.slice(4)}</h4>`;
-  else if(/^\s*[-*] /.test(line))out+=`<div style="margin-left:18px">• ${l.replace(/^\s*[-*] /,'')}</div>`;
-  else if(line.startsWith('|'))out+=`<pre>${l}</pre>`;
-  else if(line.trim())out+=`<p>${l}</p>`;
+  if(line.startsWith('|')){flushList();table.push(line);continue} else flushTable();
+  const h=line.match(/^(#{1,4}) (.+)$/);
+  if(h){flushList();const lvl=h[1].length+1;out+=`<h${lvl} id="${slug(h[2])}">${inline(h[2])}</h${lvl}>`;continue}
+  if(/^---+$/.test(line.trim())){flushList();out+='<hr>';continue}
+  if(line.startsWith('> ')){flushList();out+=`<blockquote>${inline(line.slice(2))}</blockquote>`;continue}
+  const ul=line.match(/^(\s*)[-*] (.+)$/), ol=line.match(/^(\s*)\d+\. (.+)$/);
+  if(ul||ol){const kind=ul?'ul':'ol';if(list!==kind){flushList();out+=`<${kind}>`;list=kind}
+    const indent=(ul?ul[1]:ol[1]).length;out+=`<li style="margin-left:${indent*8}px">${inline(ul?ul[2]:ol[2])}</li>`;continue}
+  flushList();
+  if(line.trim())out+=`<p>${inline(line)}</p>`;
  }
- return out}
-function render(){renderNav();if(tab==='quiz')renderQuiz();else if(tab==='cards')renderCards();else renderDocs()}
+ flushList();flushTable();return out}
+function render(){renderNav();if(tab==='quiz')renderQuiz();else if(tab==='cards')renderCards();else if(tab==='glossary')renderGlossary();else renderDocs()}
 render();
 </script></body></html>
